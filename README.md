@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FRED-DATA
+
+A real-time dashboard displaying key economic indicators from the Federal Reserve Economic Data (FRED) system, built with Next.js, React, TypeScript, and Recharts.
+
+## Features
+
+- **Real-time FRED Data Integration**: Fetches live economic data from the FRED API
+- **Four Key Economic Indicators**:
+  - Consumer Price Index (CPI)
+  - Unemployment Rate
+  - 10-Year Treasury Yields
+  - 3-Month Treasury Rates
+- **Interactive Charts**: Built with Recharts for responsive, interactive data visualization
+- **Loading States**: Smooth loading experience with fallback data
+- **Professional Design**: Matches the authentic FRED dashboard design
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Get FRED API Key (Optional but Recommended)
+
+1. Visit [FRED API Key Registration](https://fred.stlouisfed.org/docs/api/api_key.html)
+2. Create a free account
+3. Generate your API key
+4. Copy `.env.local.example` to `.env.local`
+5. Add your API key:
+
+```bash
+cp .env.local.example .env.local
+# Edit .env.local and replace 'your_fred_api_key_here' with your actual key
+```
+
+**Note**: The app works without an API key using realistic fallback data, but real-time data requires the API key.
+
+### 3. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - Start development server with Turbopack
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm run lint` - Run ESLint
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework**: Next.js 15 with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **Charts**: Recharts
+- **Data Source**: FRED API with fallback data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## FRED Series Used
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **CPIAUCSL**: Consumer Price Index for All Urban Consumers
+- **UNRATE**: Unemployment Rate
+- **GS10**: 10-Year Treasury Constant Maturity Rate
+- **GS3M**: 3-Month Treasury Constant Maturity Rate
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+├── app/
+│   ├── layout.tsx          # Root layout with fonts
+│   ├── page.tsx           # Main dashboard component
+│   └── globals.css        # Global styles
+├── lib/
+│   └── fred-api.ts        # FRED API integration
+├── .env.local.example     # Environment variables template
+└── README.md
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+The app can be deployed on Vercel, Netlify, or any platform supporting Next.js:
+
+```bash
+npm run build
+npm start
+```
+
+## API Rate Limits
+
+The FRED API has generous rate limits for personal use. The app implements:
+- Parallel data fetching for better performance
+- Error handling with fallback to static data
+- Reasonable request limits to prevent rate limiting
+
+## License
+
+This project is for educational and personal use.

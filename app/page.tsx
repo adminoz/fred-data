@@ -1,103 +1,211 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+import { useState, useEffect } from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { 
+  getCategoryData,
+  CHART_CONFIGS,
+  type FREDDataPoint 
+} from '../lib/fred-api';
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+const menuItems = [
+  { label: 'Key Indicators', icon: '📊' },
+  { label: 'Inflation', icon: '📈' },
+  { label: 'Employment', icon: '👥' },
+  { label: 'Interest Rates', icon: '💰' },
+  { label: 'Economic Growth', icon: '📊' },
+  { label: 'Exchange Rates', icon: '💱' },
+  { label: 'Housing', icon: '🏠' },
+  { label: 'Consumer Spending', icon: '🛒' },
+];
+
+interface ChartInfo {
+  title: string;
+  data: FREDDataPoint[];
+  seriesId: string;
+}
+
+export default function Dashboard() {
+  const [activeItem, setActiveItem] = useState<keyof typeof CHART_CONFIGS>('Key Indicators');
+  const [charts, setCharts] = useState<ChartInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCategoryData = async () => {
+      setLoading(true);
+      try {
+        const categoryData = await getCategoryData(activeItem);
+        setCharts(categoryData.charts);
+      } catch (error) {
+        console.error('Error loading category data:', error);
+        setCharts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCategoryData();
+  }, [activeItem]);
+
+  const ChartContainer = ({ 
+    title, 
+    data, 
+    loading, 
+    color = "#3b82f6",
+    seriesId
+  }: { 
+    title: string; 
+    data: FREDDataPoint[]; 
+    loading: boolean;
+    color?: string;
+    seriesId?: string;
+  }) => (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-1">{title}</h3>
+          <div className="flex items-center gap-2">
+            <p className="text-sm text-gray-600">FRED</p>
+            {seriesId && (
+              <a 
+                href={`https://fred.stlouisfed.org/series/${seriesId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                title={`View ${seriesId} on FRED website`}
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                Source
+              </a>
+            )}
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+      <div className="h-64">
+        {loading ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+            <span className="ml-2 text-gray-500">Loading data...</span>
+          </div>
+        ) : data.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
+            <span className="text-gray-500">No data available</span>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis 
+                dataKey="date" 
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 12, fill: '#666' }}
+              />
+              <YAxis 
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 12, fill: '#666' }}
+              />
+              <Tooltip 
+                contentStyle={{
+                  backgroundColor: 'white',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  fontSize: '12px'
+                }}
+                formatter={(value: number) => [
+                  typeof value === 'number' ? value.toFixed(2) : value,
+                  'Value'
+                ]}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="value" 
+                stroke={color} 
+                strokeWidth={2}
+                dot={{ fill: color, strokeWidth: 2, r: 4 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </div>
     </div>
   );
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <div className="w-64 bg-white shadow-sm border-r border-gray-200">
+        <div className="p-6">
+          <h1 className="text-xl font-bold text-gray-900">FRED Indicators</h1>
+          <p className="text-sm text-gray-600 mt-1">Economic Data Dashboard</p>
+        </div>
+        
+        <nav className="mt-6">
+          {menuItems.map((item) => (
+            <button
+              key={item.label}
+              onClick={() => setActiveItem(item.label as keyof typeof CHART_CONFIGS)}
+              className={`w-full flex items-center px-6 py-3 text-left transition-colors ${
+                activeItem === item.label
+                  ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+                  : 'text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              <span className="mr-3">{item.icon}</span>
+              <span className="font-medium">{item.label}</span>
+              <span className="ml-auto">›</span>
+            </button>
+          ))}
+        </nav>
+        
+        <div className="absolute bottom-6 left-6 right-6">
+          <p className="text-xs text-gray-500">
+            Data provided by Federal Reserve Economic Data (FRED)
+          </p>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 p-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              {activeItem} Dashboard
+            </h1>
+            <p className="text-gray-600">
+              Real-time economic data from the Federal Reserve Economic Data (FRED) system
+            </p>
+            {loading && (
+              <div className="mt-2 text-sm text-blue-600">
+                📡 Fetching latest {activeItem.toLowerCase()} data from FRED API...
+              </div>
+            )}
+          </div>
+
+          {/* Charts Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {charts.map((chart, index) => (
+              <ChartContainer
+                key={`${activeItem}-${index}`}
+                title={chart.title}
+                data={chart.data}
+                loading={loading}
+                color={getChartColor(index)}
+                seriesId={chart.seriesId}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Helper function to get different colors for charts
+function getChartColor(index: number): string {
+  const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+  return colors[index] || '#3b82f6';
 }
