@@ -137,7 +137,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
-      <div className="w-64 bg-white shadow-sm border-r border-gray-200">
+      <div className="w-64 bg-white shadow-sm border-r border-gray-200 relative">
         <div className="p-6">
           <h1 className="text-xl font-bold text-gray-900">FRED Indicators</h1>
           <p className="text-sm text-gray-600 mt-1">Economic Data Dashboard</p>
@@ -161,8 +161,8 @@ export default function Dashboard() {
           ))}
         </nav>
         
-        <div className="absolute bottom-6 left-6 right-6">
-          <p className="text-xs text-gray-500">
+        <div className="absolute bottom-4 left-4 right-4">
+          <p className="text-xs text-gray-500 text-center">
             Data provided by Federal Reserve Economic Data (FRED)
           </p>
         </div>
